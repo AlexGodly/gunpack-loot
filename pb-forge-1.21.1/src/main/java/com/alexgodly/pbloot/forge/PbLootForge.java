@@ -66,9 +66,18 @@ public class PbLootForge {
 
         @Override
         protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-            ResourceLocation id = context.getQueriedLootTableId();
-            if (id != null && id.getPath().startsWith("chests/")) {
+            var id = context.getQueriedLootTableId();
+            if (id == null) {
+                return loot;
+            }
+            String name = id.toString();
+            boolean modded = com.alexgodly.pbloot.ModdedChests.isModded(name);
+            if (id.getPath().startsWith("chests/") || modded && com.alexgodly.pbloot.ModdedChests.looksLikeChest(name)) {
                 PbLoot.fillChest(loot, context.getRandom());
+                String table = modded ? com.alexgodly.pbloot.ModdedChests.lootFor(name, context.getRandom()) : null;
+                if (table != null) {
+                    com.alexgodly.pbloot.PbTables.roll(context, table, loot::add);
+                }
             }
             return loot;
         }

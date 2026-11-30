@@ -57,7 +57,84 @@ final class LootCommand {
                         .then(Commands.literal("add").then(Commands.argument("pack", StringArgumentType.word())
                                 .executes(c -> exclude(c, StringArgumentType.getString(c, "pack"), true))))
                         .then(Commands.literal("remove").then(Commands.argument("pack", StringArgumentType.word())
-                                .executes(c -> exclude(c, StringArgumentType.getString(c, "pack"), false))))));
+                                .executes(c -> exclude(c, StringArgumentType.getString(c, "pack"), false)))))
+                .then(Commands.literal("modded")
+                        .executes(LootCommand::status)
+                        .then(Commands.literal("on").executes(c -> {
+                            LootConfig.MODDED.set(true);
+                            return saved(c);
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            LootConfig.MODDED.set(false);
+                            return saved(c);
+                        }))
+                        .then(Commands.literal("chance").then(Commands.argument("chance", DoubleArgumentType.doubleArg(0, 1))
+                                .executes(c -> {
+                                    LootConfig.MODDED_CHANCE.set(DoubleArgumentType.getDouble(c, "chance"));
+                                    return saved(c);
+                                })))
+                        .then(Commands.literal("exclude")
+                                .then(Commands.literal("add").then(Commands.argument("structure", StringArgumentType.greedyString())
+                                        .executes(c -> editList(c, LootConfig.EXCLUDED_STRUCTURES,
+                                                StringArgumentType.getString(c, "structure").trim(), null, true))))
+                                .then(Commands.literal("remove").then(Commands.argument("structure", StringArgumentType.greedyString())
+                                        .executes(c -> editList(c, LootConfig.EXCLUDED_STRUCTURES,
+                                                StringArgumentType.getString(c, "structure").trim(), null, false)))))
+                        .then(Commands.literal("tier")
+                                .then(Commands.literal("clear").then(Commands.argument("structure", StringArgumentType.greedyString())
+                                        .executes(c -> editList(c, LootConfig.TIER_OVERRIDES,
+                                                StringArgumentType.getString(c, "structure").trim(), "=", false))))
+                                .then(tier("common", ModdedChests.Tier.COMMON))
+                                .then(tier("military", ModdedChests.Tier.MILITARY))
+                                .then(tier("temple", ModdedChests.Tier.TEMPLE))
+                                .then(tier("dangerous", ModdedChests.Tier.DANGEROUS))
+                                .then(tier("end", ModdedChests.Tier.END)))
+                        .then(Commands.literal("check").then(Commands.argument("structure", StringArgumentType.greedyString())
+                                .executes(LootCommand::check)))));
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> tier(String name, ModdedChests.Tier t) {
+        return Commands.literal(name).then(Commands.argument("structure", StringArgumentType.greedyString())
+                .executes(c -> {
+                    String id = StringArgumentType.getString(c, "structure").trim();
+                    List<String> list = new ArrayList<>(LootConfig.TIER_OVERRIDES.get());
+                    list.removeIf(o -> o.startsWith(id + "="));
+                    list.add(id + "=" + t.name());
+                    LootConfig.TIER_OVERRIDES.set(list);
+                    return saved(c);
+                }));
+    }
+
+    /** Adds or removes an entry; with prefix "=", removes every "id=..." entry. */
+    private static int editList(CommandContext<CommandSourceStack> c, Object value, String id, String prefix, boolean add) {
+        @SuppressWarnings("unchecked")
+        var cv = (net.minecraftforge.common.ForgeConfigSpec.ConfigValue<List<? extends String>>) value;
+        List<String> list = new ArrayList<>(cv.get());
+        if (prefix != null) {
+            list.removeIf(o -> o.startsWith(id + prefix));
+        } else {
+            list.remove(id);
+            if (add) {
+                list.add(id);
+            }
+        }
+        cv.set(list);
+        return saved(c);
+    }
+
+    private static int check(CommandContext<CommandSourceStack> c) {
+        String id = StringArgumentType.getString(c, "structure").trim();
+        String text;
+        if (!ModdedChests.isModded(id)) {
+            text = id + ": vanilla chest, uses the normal tiered loot";
+        } else if (ModdedChests.excluded(id)) {
+            text = id + ": excluded, gets no loot";
+        } else {
+            text = id + ": tier " + ModdedChests.tierFor(id).name().toLowerCase(java.util.Locale.ROOT)
+                    + (LootConfig.MODDED.get() ? "" : " (modded structures are off)");
+        }
+        c.getSource().sendSuccess(() -> Component.literal(text), false);
+        return 1;
     }
 
     private static int mode(CommandContext<CommandSourceStack> c, LootConfig.Mode mode) {
@@ -90,6 +167,12 @@ final class LootCommand {
         s.sendSuccess(() -> Component.literal(" Equal chance: " + LootConfig.EQUAL_CHANCE.get()
                 + ", up to " + LootConfig.EQUAL_MAX_ITEMS.get() + " items"), false);
         s.sendSuccess(() -> Component.literal(" Excluded gun packs: " + LootConfig.EXCLUDED_PACKS.get()), false);
+        s.sendSuccess(() -> Component.literal(" Modded structures: " + (LootConfig.MODDED.get() ? "on" : "off")
+                + ", chance " + LootConfig.MODDED_CHANCE.get()), false);
+        if (!LootConfig.EXCLUDED_STRUCTURES.get().isEmpty())
+            s.sendSuccess(() -> Component.literal(" Excluded structures: " + LootConfig.EXCLUDED_STRUCTURES.get()), false);
+        if (!LootConfig.TIER_OVERRIDES.get().isEmpty())
+            s.sendSuccess(() -> Component.literal(" Tier changes: " + LootConfig.TIER_OVERRIDES.get()), false);
         return 1;
     }
 }

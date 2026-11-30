@@ -19,6 +19,11 @@ public abstract class LootTableMixin {
     private void pointBlankLoot$addLoot(LootContext context, CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
         if (((LootTable) (Object) this).getParamSet() == LootContextParamSets.CHEST) {
             PbLoot.fillChest(cir.getReturnValue(), context.getRandom());
+            String table = com.alexgodly.pbloot.ModdedChests.lootFor(
+                    com.alexgodly.pbloot.ModdedChests.tableId(this), context.getRandom());
+            if (table != null) {
+                com.alexgodly.pbloot.PbTables.roll(context, table, cir.getReturnValue()::add);
+            }
         }
     }
 }

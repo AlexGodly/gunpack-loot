@@ -14,6 +14,10 @@ public final class LootConfig {
     public static final ModConfigSpec.IntValue EQUAL_MAX_ITEMS;
     public static final ModConfigSpec.BooleanValue GUN_PACK_AMMO;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_PACKS;
+    public static final ModConfigSpec.BooleanValue MODDED;
+    public static final ModConfigSpec.DoubleValue MODDED_CHANCE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_STRUCTURES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> TIER_OVERRIDES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -31,6 +35,16 @@ public final class LootConfig {
         EXCLUDED_PACKS = b.comment("Gun packs (namespaces) that never show up in chests, for example [\"some_pack\"].",
                         "Use \"tacz\" to leave out TACZ's own guns in Equal mode.")
                 .defineListAllowEmpty("excludedPacks", List.of(), () -> "", o -> o instanceof String);
+        MODDED = b.comment("Chests from other mods' structures (Apotheosis, YUNG's, When Dungeons Arise and more) get TACZ loot too.",
+                        "On by default for every structure. The loot tier comes from the structure's name.")
+                .define("moddedStructures", true);
+        MODDED_CHANCE = b.comment("Default mode: chance that a modded structure chest rolls its tier's loot.")
+                .defineInRange("moddedChance", 1.0, 0.0, 1.0);
+        EXCLUDED_STRUCTURES = b.comment("Mods (\"apotheosis\") or loot tables (\"apotheosis:chests/tower\") that never get TACZ loot.")
+                .defineListAllowEmpty("excludedStructures", List.of(), () -> "", o -> o instanceof String);
+        TIER_OVERRIDES = b.comment("Change a structure's tier, for example \"apotheosis:chests/tower=DANGEROUS\" or \"somemod=TEMPLE\".",
+                        "Tiers: COMMON, MILITARY, TEMPLE, DANGEROUS, END.")
+                .defineListAllowEmpty("tierOverrides", List.of(), () -> "", o -> o instanceof String);
         SPEC = b.build();
     }
 

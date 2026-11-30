@@ -20,6 +20,14 @@ public final class PbConfig {
     public double equalChance = 0.35;
     public int equalMaxItems = 2;
     public List<String> excludedPacks = new ArrayList<>();
+    /** Loot in chests from other mods' structures. On by default for every structure. */
+    public boolean moddedStructures = true;
+    /** Chance that a modded structure chest gets Point Blank loot. */
+    public double moddedChance = 0.4;
+    /** Mods ("modid") or single loot tables ("modid:chests/name") that never get loot. */
+    public List<String> excludedStructures = new ArrayList<>();
+    /** Tier changes, written as "modid:chests/name=DANGEROUS" (or "modid=TEMPLE" for a whole mod). */
+    public List<String> tierOverrides = new ArrayList<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PbConfig current = new PbConfig();
@@ -49,6 +57,12 @@ public final class PbConfig {
         save();
     }
 
+    /** Puts every setting back to its default. */
+    public static void reset() {
+        current = new PbConfig();
+        save();
+    }
+
     public static void save() {
         if (file == null) {
             return;
@@ -68,6 +82,9 @@ public final class PbConfig {
     private void clean() {
         if (lootMode == null) lootMode = Mode.DEFAULT;
         if (excludedPacks == null) excludedPacks = new ArrayList<>();
+        if (excludedStructures == null) excludedStructures = new ArrayList<>();
+        if (tierOverrides == null) tierOverrides = new ArrayList<>();
+        moddedChance = Math.max(0, Math.min(1, moddedChance));
         gunPackChance = Math.max(0, Math.min(1, gunPackChance));
         equalChance = Math.max(0, Math.min(1, equalChance));
         equalMaxItems = Math.max(1, Math.min(10, equalMaxItems));

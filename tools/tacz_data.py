@@ -29,6 +29,9 @@ def build(src_dir, new_format):
     items = {}
     for name in sorted(os.listdir(src_dir)):
         inj = json.load(open(os.path.join(src_dir, name)))
+        # The same pools as a normal loot table, used for chests from other mods' structures.
+        lt = "loot_table" if new_format else "loot_tables"
+        files[f"data/tacz_loot/{lt}/tiers/{name}"] = {"type": "minecraft:chest", "pools": copy.deepcopy(inj["pools"])}
         for pool in inj["pools"]:
             pool["conditions"] = [mode_is(0, 0)] + pool.get("conditions", [])
             for e in pool["entries"]:

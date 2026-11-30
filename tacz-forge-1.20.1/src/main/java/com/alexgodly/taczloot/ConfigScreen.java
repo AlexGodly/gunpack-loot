@@ -41,6 +41,22 @@ final class ConfigScreen {
                 .setDefaultValue(List.of())
                 .setTooltip(Component.literal("Gun pack namespaces that never show up in chests."))
                 .setSaveConsumer(LootConfig.EXCLUDED_PACKS::set).build());
+        ConfigCategory m = builder.getOrCreateCategory(Component.literal("Modded structures"));
+        m.addEntry(eb.startBooleanToggle(Component.literal("Loot in modded structures"), LootConfig.MODDED.get())
+                .setDefaultValue(true)
+                .setTooltip(Component.literal("Chests from other mods' structures (Apotheosis, YUNG's and more) get TACZ loot too."),
+                        Component.literal("Works with every structure mod automatically."))
+                .setSaveConsumer(LootConfig.MODDED::set).build());
+        m.addEntry(eb.startDoubleField(Component.literal("Chance per modded chest"), LootConfig.MODDED_CHANCE.get())
+                .setDefaultValue(1.0).setMin(0).setMax(1).setSaveConsumer(LootConfig.MODDED_CHANCE::set).build());
+        m.addEntry(eb.startStrList(Component.literal("Excluded structures"), new ArrayList<>(LootConfig.EXCLUDED_STRUCTURES.get()))
+                .setDefaultValue(List.of())
+                .setTooltip(Component.literal("A mod id (\"apotheosis\") or a loot table (\"apotheosis:chests/tower\") that never gets loot."))
+                .setSaveConsumer(LootConfig.EXCLUDED_STRUCTURES::set).build());
+        m.addEntry(eb.startStrList(Component.literal("Tier changes"), new ArrayList<>(LootConfig.TIER_OVERRIDES.get()))
+                .setDefaultValue(List.of())
+                .setTooltip(Component.literal("For example \"apotheosis:chests/tower=DANGEROUS\". Tiers: COMMON, MILITARY, TEMPLE, DANGEROUS, END."))
+                .setSaveConsumer(LootConfig.TIER_OVERRIDES::set).build());
         return builder.build();
     }
 }

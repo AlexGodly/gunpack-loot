@@ -24,10 +24,21 @@ public class GunPackLoot extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         ResourceLocation table = context.getQueriedLootTableId();
-        if (table == null || !table.getPath().startsWith("chests/") || !Tacz.available()) {
+        if (table == null || !Tacz.available()) {
+            return loot;
+        }
+        String id = table.toString();
+        boolean modded = ModdedChests.isModded(id);
+        if (!table.getPath().startsWith("chests/") && !(modded && ModdedChests.looksLikeChest(id))) {
             return loot;
         }
         RandomSource random = context.getRandom();
+        if (modded) {
+            String tier = ModdedChests.lootFor(id, random);
+            if (tier != null) {
+                roll(context, tier, loot);
+            }
+        }
         List<? extends String> excluded = LootConfig.EXCLUDED_PACKS.get();
         if (LootConfig.MODE.get() == LootConfig.Mode.EQUAL) {
             if (random.nextDouble() >= LootConfig.EQUAL_CHANCE.get()) {
@@ -72,6 +83,16 @@ public class GunPackLoot extends LootModifier {
             }
         }
         return loot;
+    }
+
+    /** Rolls one of this mod's tier loot tables into the chest. */
+    private static void roll(LootContext context, String name, ObjectArrayList<ItemStack> loot) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                ResourceLocation.parse(name));
+        net.minecraft.world.level.storage.loot.LootTable t = context.getLevel().getServer().reloadableRegistries().getLootTable(key);
+        if (t != net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+            t.getRandomItemsRaw(context, loot::add);
+        }
     }
 
     @Override

@@ -40,6 +40,23 @@ public final class PbScreens {
                 .setDefaultValue(List.of())
                 .setTooltip(Component.literal("Mod ids (namespaces) of gun packs that never show up in chests."))
                 .setSaveConsumer(v -> cfg.excludedPacks = new ArrayList<>(v)).build());
+        ConfigCategory m = b.getOrCreateCategory(Component.literal("Modded structures"));
+        m.addEntry(eb.startBooleanToggle(Component.literal("Loot in modded structures"), cfg.moddedStructures)
+                .setDefaultValue(true)
+                .setTooltip(Component.literal("Chests from other mods' structures (Apotheosis, YUNG's and more) get Point Blank loot too."),
+                        Component.literal("Works with every structure mod automatically."))
+                .setSaveConsumer(v -> cfg.moddedStructures = v).build());
+        m.addEntry(eb.startDoubleField(Component.literal("Chance per modded chest"), cfg.moddedChance)
+                .setDefaultValue(0.4).setMin(0).setMax(1).setSaveConsumer(v -> cfg.moddedChance = v).build());
+        m.addEntry(eb.startStrList(Component.literal("Excluded structures"), new ArrayList<>(cfg.excludedStructures))
+                .setDefaultValue(List.of())
+                .setTooltip(Component.literal("A mod id (\"apotheosis\") or a loot table (\"apotheosis:chests/tower\") that never gets loot."))
+                .setSaveConsumer(v -> cfg.excludedStructures = new ArrayList<>(v)).build());
+        m.addEntry(eb.startStrList(Component.literal("Tier changes"), new ArrayList<>(cfg.tierOverrides))
+                .setDefaultValue(List.of())
+                .setTooltip(Component.literal("Change how good the loot is, for example \"apotheosis:chests/tower=DANGEROUS\"."),
+                        Component.literal("Tiers: COMMON, MILITARY, TEMPLE, DANGEROUS, END."))
+                .setSaveConsumer(v -> cfg.tierOverrides = new ArrayList<>(v)).build());
         return b.build();
     }
 }
