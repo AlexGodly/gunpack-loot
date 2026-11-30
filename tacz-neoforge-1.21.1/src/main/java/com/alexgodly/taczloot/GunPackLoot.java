@@ -27,14 +27,14 @@ public class GunPackLoot extends LootModifier {
         if (table == null || !Tacz.available()) {
             return loot;
         }
-        String id = table.toString();
-        boolean modded = ModdedChests.isModded(id);
-        if (!table.getPath().startsWith("chests/") && !(modded && ModdedChests.looksLikeChest(id))) {
+        String tableName = table.toString();
+        boolean modded = ModdedChests.isModded(tableName);
+        if (!table.getPath().startsWith("chests/") && !(modded && ModdedChests.looksLikeChest(tableName))) {
             return loot;
         }
         RandomSource random = context.getRandom();
         if (modded) {
-            String tier = ModdedChests.lootFor(id, random);
+            String tier = ModdedChests.lootFor(tableName, random);
             if (tier != null) {
                 roll(context, tier, loot);
             }
