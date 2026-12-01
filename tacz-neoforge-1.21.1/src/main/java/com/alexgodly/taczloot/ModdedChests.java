@@ -70,7 +70,7 @@ final class ModdedChests {
             }
         }
         String path = id.substring(id.indexOf(':') + 1).toLowerCase(Locale.ROOT);
-        Set<String> words = Set.of(path.split("[/_\\-.]+"));
+        Set<String> words = new java.util.HashSet<>(java.util.Arrays.asList(path.split("[/_\\-.]+")));
         if (any(words, END)) return Tier.END;
         if (any(words, DANGEROUS)) return Tier.DANGEROUS;
         if (any(words, TEMPLE)) return Tier.TEMPLE;
