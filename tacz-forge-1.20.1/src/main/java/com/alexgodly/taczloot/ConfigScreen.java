@@ -30,8 +30,19 @@ final class ConfigScreen {
                 .setDefaultValue(0.2).setMin(0).setMax(1)
                 .setTooltip(Component.literal("Chance that a chest also gets a gun from an installed gun pack."))
                 .setSaveConsumer(LootConfig.GUN_PACK_CHANCE::set).build());
-        c.addEntry(eb.startBooleanToggle(Component.literal("Ammo with gun pack guns"), LootConfig.GUN_PACK_AMMO.get())
+        ConfigCategory mt = builder.getOrCreateCategory(Component.literal("Matching ammo & attachments"));
+        mt.addEntry(eb.startBooleanToggle(Component.literal("TACZ guns come with matching ammo"), LootConfig.TACZ_AMMO.get())
+                .setDefaultValue(true).setTooltip(Component.literal("Every TACZ gun found in a chest comes with ammo it uses."),
+                        Component.literal("Off: guns and ammo are rolled separately."))
+                .setSaveConsumer(LootConfig.TACZ_AMMO::set).build());
+        mt.addEntry(eb.startBooleanToggle(Component.literal("TACZ guns come with matching attachments"), LootConfig.TACZ_ATTACHMENTS.get())
+                .setDefaultValue(true).setSaveConsumer(LootConfig.TACZ_ATTACHMENTS::set).build());
+        mt.addEntry(eb.startBooleanToggle(Component.literal("Gun pack guns come with matching ammo"), LootConfig.GUN_PACK_AMMO.get())
                 .setDefaultValue(true).setSaveConsumer(LootConfig.GUN_PACK_AMMO::set).build());
+        mt.addEntry(eb.startBooleanToggle(Component.literal("Gun pack guns come with matching attachments"), LootConfig.GUN_PACK_ATTACHMENTS.get())
+                .setDefaultValue(true).setSaveConsumer(LootConfig.GUN_PACK_ATTACHMENTS::set).build());
+        mt.addEntry(eb.startIntSlider(Component.literal("Most attachments per gun"), LootConfig.ATTACHMENTS_PER_GUN.get(), 1, 5)
+                .setDefaultValue(1).setSaveConsumer(LootConfig.ATTACHMENTS_PER_GUN::set).build());
         c.addEntry(eb.startDoubleField(Component.literal("Chest chance (Equal mode)"), LootConfig.EQUAL_CHANCE.get())
                 .setDefaultValue(0.35).setMin(0).setMax(1)
                 .setSaveConsumer(LootConfig.EQUAL_CHANCE::set).build());

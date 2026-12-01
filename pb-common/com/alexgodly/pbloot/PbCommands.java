@@ -39,6 +39,17 @@ public final class PbCommands {
                 .then(Commands.literal("gunPackAmmo")
                         .then(Commands.literal("on").executes(c -> set(c, () -> PbConfig.get().gunPackAmmo = true)))
                         .then(Commands.literal("off").executes(c -> set(c, () -> PbConfig.get().gunPackAmmo = false))))
+                .then(Commands.literal("pbGunAmmo")
+                        .then(Commands.literal("on").executes(c -> set(c, () -> PbConfig.get().pbGunAmmo = true)))
+                        .then(Commands.literal("off").executes(c -> set(c, () -> PbConfig.get().pbGunAmmo = false))))
+                .then(Commands.literal("pbGunAttachments")
+                        .then(Commands.literal("on").executes(c -> set(c, () -> PbConfig.get().pbGunAttachments = true)))
+                        .then(Commands.literal("off").executes(c -> set(c, () -> PbConfig.get().pbGunAttachments = false))))
+                .then(Commands.literal("gunPackAttachments")
+                        .then(Commands.literal("on").executes(c -> set(c, () -> PbConfig.get().gunPackAttachments = true)))
+                        .then(Commands.literal("off").executes(c -> set(c, () -> PbConfig.get().gunPackAttachments = false))))
+                .then(Commands.literal("attachmentsPerGun").then(Commands.argument("count", IntegerArgumentType.integer(1, 5))
+                        .executes(c -> set(c, () -> PbConfig.get().attachmentsPerGun = IntegerArgumentType.getInteger(c, "count")))))
                 .then(Commands.literal("exclude")
                         .then(Commands.literal("add").then(Commands.argument("pack", StringArgumentType.word())
                                 .executes(c -> set(c, () -> {
@@ -131,7 +142,9 @@ public final class PbCommands {
         say(s, Component.literal("Point Blank: Loot settings").withStyle(ChatFormatting.GOLD));
         say(s, Component.literal(" Loot mode: " + cfg.lootMode));
         say(s, Component.literal(" Gun pack chance: " + cfg.gunPackChance));
-        say(s, Component.literal(" Gun pack ammo: " + (cfg.gunPackAmmo ? "on" : "off")));
+        say(s, Component.literal(" Point Blank guns come with matching ammo: " + (cfg.pbGunAmmo ? "on" : "off") + ", attachments: " + (cfg.pbGunAttachments ? "on" : "off")));
+        say(s, Component.literal(" Gun pack guns come with matching ammo: " + (cfg.gunPackAmmo ? "on" : "off") + ", attachments: " + (cfg.gunPackAttachments ? "on" : "off")));
+        say(s, Component.literal(" Attachments per gun: up to " + cfg.attachmentsPerGun));
         say(s, Component.literal(" Equal chance: " + cfg.equalChance + ", up to " + cfg.equalMaxItems + " items"));
         say(s, Component.literal(" Excluded gun packs: " + cfg.excludedPacks));
         say(s, Component.literal(" Modded structures: " + (cfg.moddedStructures ? "on" : "off") + ", chance " + cfg.moddedChance));

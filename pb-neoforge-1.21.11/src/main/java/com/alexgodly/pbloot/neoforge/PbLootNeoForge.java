@@ -69,6 +69,7 @@ public class PbLootNeoForge {
                 if (table != null) {
                     com.alexgodly.pbloot.PbTables.roll(context, table, loot::add);
                 }
+                PbLoot.addMatching(loot, context.getRandom());
             }
             return loot;
         }

@@ -53,6 +53,39 @@ final class LootCommand {
                             LootConfig.GUN_PACK_AMMO.set(false);
                             return saved(c);
                         })))
+                .then(Commands.literal("taczGunAmmo")
+                        .then(Commands.literal("on").executes(c -> {
+                            LootConfig.TACZ_AMMO.set(true);
+                            return saved(c);
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            LootConfig.TACZ_AMMO.set(false);
+                            return saved(c);
+                        })))
+                .then(Commands.literal("taczGunAttachments")
+                        .then(Commands.literal("on").executes(c -> {
+                            LootConfig.TACZ_ATTACHMENTS.set(true);
+                            return saved(c);
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            LootConfig.TACZ_ATTACHMENTS.set(false);
+                            return saved(c);
+                        })))
+                .then(Commands.literal("gunPackAttachments")
+                        .then(Commands.literal("on").executes(c -> {
+                            LootConfig.GUN_PACK_ATTACHMENTS.set(true);
+                            return saved(c);
+                        }))
+                        .then(Commands.literal("off").executes(c -> {
+                            LootConfig.GUN_PACK_ATTACHMENTS.set(false);
+                            return saved(c);
+                        })))
+                .then(Commands.literal("attachmentsPerGun")
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 5))
+                                .executes(c -> {
+                                    LootConfig.ATTACHMENTS_PER_GUN.set(IntegerArgumentType.getInteger(c, "count"));
+                                    return saved(c);
+                                })))
                 .then(Commands.literal("exclude")
                         .then(Commands.literal("add").then(Commands.argument("pack", StringArgumentType.word())
                                 .executes(c -> exclude(c, StringArgumentType.getString(c, "pack"), true))))
@@ -163,7 +196,11 @@ final class LootCommand {
         s.sendSuccess(() -> Component.literal("TACZ: Loot settings").withStyle(ChatFormatting.GOLD), false);
         s.sendSuccess(() -> Component.literal(" Loot mode: " + LootConfig.MODE.get()), false);
         s.sendSuccess(() -> Component.literal(" Gun pack chance: " + LootConfig.GUN_PACK_CHANCE.get()), false);
-        s.sendSuccess(() -> Component.literal(" Gun pack ammo: " + (LootConfig.GUN_PACK_AMMO.get() ? "on" : "off")), false);
+        s.sendSuccess(() -> Component.literal(" TACZ guns come with matching ammo: " + (LootConfig.TACZ_AMMO.get() ? "on" : "off")
+                + ", attachments: " + (LootConfig.TACZ_ATTACHMENTS.get() ? "on" : "off")), false);
+        s.sendSuccess(() -> Component.literal(" Gun pack guns come with matching ammo: " + (LootConfig.GUN_PACK_AMMO.get() ? "on" : "off")
+                + ", attachments: " + (LootConfig.GUN_PACK_ATTACHMENTS.get() ? "on" : "off")), false);
+        s.sendSuccess(() -> Component.literal(" Attachments per gun: up to " + LootConfig.ATTACHMENTS_PER_GUN.get()), false);
         s.sendSuccess(() -> Component.literal(" Equal chance: " + LootConfig.EQUAL_CHANCE.get()
                 + ", up to " + LootConfig.EQUAL_MAX_ITEMS.get() + " items"), false);
         s.sendSuccess(() -> Component.literal(" Excluded gun packs: " + LootConfig.EXCLUDED_PACKS.get()), false);

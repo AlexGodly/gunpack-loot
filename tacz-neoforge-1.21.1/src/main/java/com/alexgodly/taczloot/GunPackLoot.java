@@ -42,7 +42,7 @@ public class GunPackLoot extends LootModifier {
         List<? extends String> excluded = LootConfig.EXCLUDED_PACKS.get();
         if (LootConfig.MODE.get() == LootConfig.Mode.EQUAL) {
             if (random.nextDouble() >= LootConfig.EQUAL_CHANCE.get()) {
-                return loot;
+                return matched(loot, random);
             }
             List<Tacz.Entry> all = new ArrayList<>();
             for (Tacz.Entry e : Tacz.everything()) {
@@ -57,10 +57,10 @@ public class GunPackLoot extends LootModifier {
                     loot.add(stack);
                 }
             }
-            return loot;
+            return matched(loot, random);
         }
         if (random.nextDouble() >= LootConfig.GUN_PACK_CHANCE.get()) {
-            return loot;
+            return matched(loot, random);
         }
         List<ResourceLocation> guns = new ArrayList<>();
         for (ResourceLocation id : Tacz.gunIds()) {
@@ -69,19 +69,18 @@ public class GunPackLoot extends LootModifier {
             }
         }
         if (guns.isEmpty()) {
-            return loot;
+            return matched(loot, random);
         }
         ResourceLocation gun = guns.get(random.nextInt(guns.size()));
         ItemStack stack = Tacz.gun(gun);
         if (!stack.isEmpty()) {
             loot.add(stack);
-            if (LootConfig.GUN_PACK_AMMO.get()) {
-                ItemStack ammo = Tacz.ammoFor(gun, 8 + random.nextInt(17));
-                if (!ammo.isEmpty()) {
-                    loot.add(ammo);
-                }
-            }
         }
+        return matched(loot, random);
+    }
+
+    private static ObjectArrayList<ItemStack> matched(ObjectArrayList<ItemStack> loot, RandomSource random) {
+        Matching.add(loot, random);
         return loot;
     }
 

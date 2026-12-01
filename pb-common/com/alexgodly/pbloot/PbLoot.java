@@ -130,14 +130,77 @@ public final class PbLoot {
         }
         Item gun = extra.get(random.nextInt(extra.size()));
         loot.add(stack(gun, 1));
-        if (cfg.gunPackAmmo && compatibleAmmo != null) {
-            try {
-                List<?> ammo = (List<?>) compatibleAmmo.invoke(gun);
-                if (ammo != null && !ammo.isEmpty() && ammo.get(random.nextInt(ammo.size())) instanceof Item a) {
-                    loot.add(stack(a, 8 + random.nextInt(17)));
+    }
+
+    /** Adds ammo and attachments that fit each Point Blank gun in the chest, following the settings. */
+    public static void addMatching(List<ItemStack> loot, RandomSource random) {
+        scan();
+        if (gunClass == null || loot.isEmpty()) {
+            return;
+        }
+        PbConfig cfg = PbConfig.get();
+        List<ItemStack> extra = new ArrayList<>();
+        for (ItemStack s : loot) {
+            Item gun = s.getItem();
+            if (!gunClass.isInstance(gun)) continue;
+            boolean own = "pointblank".equals(BuiltInRegistries.ITEM.getKey(gun).getNamespace());
+            boolean ammo = own ? cfg.pbGunAmmo : cfg.gunPackAmmo;
+            boolean att = own ? cfg.pbGunAttachments : cfg.gunPackAttachments;
+            if (ammo && compatibleAmmo != null) {
+                try {
+                    List<?> list = (List<?>) compatibleAmmo.invoke(gun);
+                    if (list != null && !list.isEmpty() && list.get(random.nextInt(list.size())) instanceof Item a) {
+                        extra.add(stack(a, 8 + random.nextInt(17)));
+                    }
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
                 }
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
             }
+            if (att) {
+                List<Item> fits = attachmentsOf(gun);
+                java.util.Collections.shuffle(fits, new java.util.Random(random.nextLong()));
+                int want = 1 + random.nextInt(Math.max(1, Math.min(5, cfg.attachmentsPerGun)));
+                for (int i = 0; i < want && i < fits.size(); i++) {
+                    extra.add(stack(fits.get(i), 1));
+                }
+            }
+        }
+        loot.addAll(extra);
+    }
+
+    /** Attachments Point Blank says fit this gun (only real items). */
+    private static List<Item> attachmentsOf(Item gun) {
+        java.util.LinkedHashSet<Item> out = new java.util.LinkedHashSet<>();
+        Object got = null;
+        try {
+            got = gunClass.getMethod("getCompatibleAttachments").invoke(gun);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+        if (!(got instanceof java.util.Collection<?> c) || c.isEmpty()) {
+            got = field(gun, "compatibleAttachments");
+        }
+        if (got instanceof java.util.Collection<?> c) {
+            for (Object o : c) if (o instanceof Item i) out.add(i);
+        }
+        if (out.isEmpty() && field(gun, "compatibleAttachmentSuppliers") instanceof java.util.Collection<?> sup) {
+            for (Object o : sup) {
+                try {
+                    Object v = o instanceof java.util.function.Supplier<?> s ? s.get() : null;
+                    if (v instanceof Item i) out.add(i);
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+        out.removeIf(i -> excluded(i));
+        return new ArrayList<>(out);
+    }
+
+    private static Object field(Object o, String name) {
+        try {
+            java.lang.reflect.Field f = gunClass.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(o);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
         }
     }
 

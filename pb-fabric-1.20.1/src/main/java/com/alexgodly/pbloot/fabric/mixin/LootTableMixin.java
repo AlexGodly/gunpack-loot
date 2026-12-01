@@ -24,6 +24,7 @@ public abstract class LootTableMixin {
             if (table != null) {
                 com.alexgodly.pbloot.PbTables.roll(context, table, cir.getReturnValue()::add);
             }
+            PbLoot.addMatching(cir.getReturnValue(), context.getRandom());
         }
     }
 }

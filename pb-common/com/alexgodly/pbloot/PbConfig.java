@@ -16,7 +16,16 @@ public final class PbConfig {
 
     public Mode lootMode = Mode.DEFAULT;
     public double gunPackChance = 0.2;
+    /** Point Blank's own guns come with ammo they use. */
+    public boolean pbGunAmmo = true;
+    /** Point Blank's own guns come with attachments that fit them. */
+    public boolean pbGunAttachments = true;
+    /** Gun pack guns come with their own ammo. */
     public boolean gunPackAmmo = true;
+    /** Gun pack guns come with attachments that fit them. */
+    public boolean gunPackAttachments = true;
+    /** Most matching attachments with one gun (1 to this). */
+    public int attachmentsPerGun = 1;
     public double equalChance = 0.35;
     public int equalMaxItems = 2;
     public List<String> excludedPacks = new ArrayList<>();

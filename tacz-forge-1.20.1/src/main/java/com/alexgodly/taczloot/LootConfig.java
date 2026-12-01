@@ -13,6 +13,10 @@ public final class LootConfig {
     public static final ForgeConfigSpec.DoubleValue EQUAL_CHANCE;
     public static final ForgeConfigSpec.IntValue EQUAL_MAX_ITEMS;
     public static final ForgeConfigSpec.BooleanValue GUN_PACK_AMMO;
+    public static final ForgeConfigSpec.BooleanValue GUN_PACK_ATTACHMENTS;
+    public static final ForgeConfigSpec.BooleanValue TACZ_AMMO;
+    public static final ForgeConfigSpec.BooleanValue TACZ_ATTACHMENTS;
+    public static final ForgeConfigSpec.IntValue ATTACHMENTS_PER_GUN;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_PACKS;
     public static final ForgeConfigSpec.BooleanValue MODDED;
     public static final ForgeConfigSpec.DoubleValue MODDED_CHANCE;
@@ -26,8 +30,17 @@ public final class LootConfig {
                 .defineEnum("lootMode", Mode.DEFAULT);
         GUN_PACK_CHANCE = b.comment("Default mode: chance that a structure chest also gets one gun from an installed gun pack.")
                 .defineInRange("gunPackChance", 0.2, 0.0, 1.0);
-        GUN_PACK_AMMO = b.comment("Give gun pack guns some of their own ammo.")
+        TACZ_AMMO = b.comment("Every TACZ gun found in a chest comes with ammo it uses.",
+                        "Turn off to roll guns and ammo separately (the old way).")
+                .define("taczGunAmmo", true);
+        TACZ_ATTACHMENTS = b.comment("Every TACZ gun found in a chest comes with attachments that fit it.")
+                .define("taczGunAttachments", true);
+        GUN_PACK_AMMO = b.comment("Every gun pack gun found in a chest comes with its own ammo.")
                 .define("gunPackAmmo", true);
+        GUN_PACK_ATTACHMENTS = b.comment("Every gun pack gun found in a chest comes with attachments that fit it.")
+                .define("gunPackAttachments", true);
+        ATTACHMENTS_PER_GUN = b.comment("Most matching attachments that come with one gun (1 to this number).")
+                .defineInRange("attachmentsPerGun", 1, 1, 5);
         EQUAL_CHANCE = b.comment("Equal mode: chance that a structure chest gets TACZ loot.")
                 .defineInRange("equalChance", 0.35, 0.0, 1.0);
         EQUAL_MAX_ITEMS = b.comment("Equal mode: most items added to one chest.")

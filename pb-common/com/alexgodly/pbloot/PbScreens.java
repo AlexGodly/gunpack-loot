@@ -30,8 +30,19 @@ public final class PbScreens {
                 .setDefaultValue(0.2).setMin(0).setMax(1)
                 .setTooltip(Component.literal("Chance that a chest also gets a gun from an installed gun pack."))
                 .setSaveConsumer(v -> cfg.gunPackChance = v).build());
-        c.addEntry(eb.startBooleanToggle(Component.literal("Ammo with gun pack guns"), cfg.gunPackAmmo)
+        ConfigCategory mt = b.getOrCreateCategory(Component.literal("Matching ammo & attachments"));
+        mt.addEntry(eb.startBooleanToggle(Component.literal("Point Blank guns come with matching ammo"), cfg.pbGunAmmo)
+                .setDefaultValue(true).setTooltip(Component.literal("Every Point Blank gun found in a chest comes with ammo it uses."),
+                        Component.literal("Off: guns and ammo are rolled separately."))
+                .setSaveConsumer(v -> cfg.pbGunAmmo = v).build());
+        mt.addEntry(eb.startBooleanToggle(Component.literal("Point Blank guns come with matching attachments"), cfg.pbGunAttachments)
+                .setDefaultValue(true).setSaveConsumer(v -> cfg.pbGunAttachments = v).build());
+        mt.addEntry(eb.startBooleanToggle(Component.literal("Gun pack guns come with matching ammo"), cfg.gunPackAmmo)
                 .setDefaultValue(true).setSaveConsumer(v -> cfg.gunPackAmmo = v).build());
+        mt.addEntry(eb.startBooleanToggle(Component.literal("Gun pack guns come with matching attachments"), cfg.gunPackAttachments)
+                .setDefaultValue(true).setSaveConsumer(v -> cfg.gunPackAttachments = v).build());
+        mt.addEntry(eb.startIntSlider(Component.literal("Most attachments per gun"), cfg.attachmentsPerGun, 1, 5)
+                .setDefaultValue(1).setSaveConsumer(v -> cfg.attachmentsPerGun = v).build());
         c.addEntry(eb.startDoubleField(Component.literal("Chest chance (Equal mode)"), cfg.equalChance)
                 .setDefaultValue(0.35).setMin(0).setMax(1).setSaveConsumer(v -> cfg.equalChance = v).build());
         c.addEntry(eb.startIntSlider(Component.literal("Most items per chest (Equal mode)"), cfg.equalMaxItems, 1, 10)

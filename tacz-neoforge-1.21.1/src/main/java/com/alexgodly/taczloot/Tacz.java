@@ -156,4 +156,65 @@ final class Tacz {
         }
         return ItemStack.EMPTY;
     }
+
+    private static Class<?> iGunClass;
+    private static boolean iGunChecked;
+
+    private static Object iGun(ItemStack stack) {
+        try {
+            if (!iGunChecked) {
+                iGunChecked = true;
+                iGunClass = Class.forName("com.tacz.guns.api.item.IGun");
+            }
+            return iGunClass == null ? null : iGunClass.getMethod("getIGunOrNull", ItemStack.class).invoke(null, stack);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The TACZ gun id of a stack, or null when it is not a TACZ gun. */
+    static ResourceLocation gunIdOf(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        Object g = iGun(stack);
+        if (g == null) return null;
+        try {
+            Object id = iGunClass.getMethod("getGunId", ItemStack.class).invoke(g, stack);
+            if (id instanceof ResourceLocation r) return r;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+        return rawGunId(stack);
+    }
+
+    private static ResourceLocation rawGunId(ItemStack stack) {
+        CustomData d = stack.get(DataComponents.CUSTOM_DATA);
+        if (d == null) return null;
+        String id = d.copyTag().getString("GunId");
+        return id.isEmpty() ? null : ResourceLocation.tryParse(id);
+    }
+
+    /** Up to max attachments that TACZ says fit this gun (never attachments that don't fit). */
+    static List<ItemStack> attachmentsFor(ItemStack gun, int max, RandomSource random) {
+        List<ItemStack> out = new ArrayList<>();
+        Object g = iGun(gun);
+        if (g == null || max <= 0) return out;
+        java.lang.reflect.Method allow;
+        try {
+            allow = iGunClass.getMethod("allowAttachment", ItemStack.class, ItemStack.class);
+        } catch (ReflectiveOperationException e) {
+            return out;
+        }
+        List<ResourceLocation> ids = ids(allAttachments);
+        java.util.Collections.shuffle(ids, new java.util.Random(random.nextLong()));
+        int want = 1 + random.nextInt(max);
+        for (ResourceLocation id : ids) {
+            if (out.size() >= want) break;
+            ItemStack att = attachment(id);
+            if (att.isEmpty()) continue;
+            try {
+                if (Boolean.TRUE.equals(allow.invoke(g, gun, att))) out.add(att);
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return out;
+    }
 }
